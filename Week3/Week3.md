@@ -25,7 +25,7 @@ Given a query, what fraction of the time does the correct match appear in the to
 
 Recall@K = (1/Q) · Σᵢ 𝟙[rankᵢ ≤ K]
 
-where 𝟙[·] equals 1 when the correct match falls within the top K and 0 otherwise, and the sum runs over all Q queries (i = 1, …, Q). Since each query has exactly one correct match, this is simply the fraction of queries whose correct match appears in the top K.
+where 𝟙[·] equals 1 when the correct match falls within the top K and 0 otherwise, and the sum runs over all Q queries (i = 1, …, Q). If each query has exactly one correct match, this is simply the fraction of queries whose correct match appears in the top K. Flickr30k has **five captions per image**, so the standard protocol ranks each *unique* image against all captions and counts an image→text hit if *any* of its five captions is in the top K. The notebooks instead treat each (image, caption) row as its own query with exactly one correct partner; see *Known issues* in Week 5 for what that does to the numbers.
 
 ### Related Work
 

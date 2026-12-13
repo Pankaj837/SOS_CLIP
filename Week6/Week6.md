@@ -20,7 +20,11 @@ def hard_negative_infonce_loss(image_embeddings, text_embeddings, temperature, t
     _, hard_neg_idx = sim_negatives.topk(k, dim=1)
 ```
 
-Warm-started from `clip_epoch_5.pt` — the **fully-trained** standard model — so the comparison is a fair "does hard-negative refinement improve an already-good baseline," not a confound with an undertrained one.
+Warm-started from `clip_epoch_5.pt`, the fully trained standard model, so it starts from an already good baseline. Note that this also gives the hard-negative model **3 extra epochs** (8 in total against 5). The standard model's loss was still falling by ≈ 0.23 per epoch, so part of the improvement may come from the extra training alone. Continuing standard training for 3 more epochs would be the matching control (not run).
+
+Hard-negative losses are not on the same scale as standard InfoNCE losses: with 10 negatives instead of 63, chance level is log 11 ≈ 2.40 rather than log 64 ≈ 4.16.
+
+**Known issue (fixed in the notebook source after the run):** the original `hard_negative_infonce_loss` chose the 10 hardest captions per image and then reused that mask, transposed, for the text→image term. Captions were therefore not contrasted with *their own* hardest images. The fixed version selects negatives separately in each direction; `tests/test_losses.py` checks it against a hand-written reference.
 
 ### Intermediate Fusion Variant
 
@@ -52,17 +56,22 @@ Trained hard-negative fine-tuning (3 epochs) and an intermediate fusion model (3
 | Hard Negative | 0.189 | 0.833 | 0.946 | 0.176 | 0.855 | 0.954 |
 | Intermediate Fusion | 0.010 | 0.040 | 0.100 | 0.010 | 0.040 | 0.100 |
 
-All numbers pulled directly from `Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 9 (HN loss per epoch) and Cell 14 (Recall@K for all models).
+All numbers pulled directly from `Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 9 (HN loss per epoch) and Cell 14 (Recall@K for all models). Recall@K is measured on training rows with duplicated images (see Week 5, Known issues). The fusion model was evaluated on only the first 100 rows (20 images × 5 captions), where chance level is R@1 = 0.01, R@5 = 0.05, R@10 = 0.10, so its result is at chance.
 
 ---
 
 ## Reflection Questions
 
 **Q1: Why did hard negatives improve every metric?**
-Forcing the model to distinguish the *most confusing* negatives, rather than easy random ones, provides much stronger gradient signal once the model has already learned coarse discrimination, exactly the R@1 weakness observed in Week 5.
+Forcing the model to distinguish the *most confusing* negatives, rather than easy random ones, gives a much stronger gradient signal once the model has already learned coarse discrimination. Two caveats apply: the hard-negative model also trained 3 epochs longer, and it reached a lower temperature (τ ≈ 0.26 against 0.36), so the gain cannot be attributed to hard-negative mining alone.
 
-**Q2: Why did intermediate fusion perform near random chance?**
-Trained on a 20K subset for only 3 epochs with a single, small cross-attention layer, it never received enough signal or capacity to learn meaningful joint representations. This is a genuine, reportable finding — it empirically supports the Week 1 decision to use late fusion at this project's data/compute scale, rather than an implementation bug.
+**Q2: Why did intermediate fusion perform at random chance?**
+Undertraining (a 20K subset, 3 epochs) is one reason. A closer look shows the experiment as built cannot really answer the late-vs-intermediate question:
+1. **Train/test mismatch.** In training, each image is fused only with its *own* caption, and the in-batch negatives compare embeddings that were each fused with a different partner. At evaluation, every (image, caption) candidate pair is fused together, a setting the model never saw in training.
+2. **Shortcut.** Because an image and its caption pass through the fusion layer together, their outputs can share pair-specific information. The Week 7 temperature study shows this: on a training batch, the fusion embeddings reach a loss of 0.019 at τ = 0.01, lower than any other model, yet retrieval is at chance.
+3. **Temperature.** With the initialisation issue (Week 2), its τ stayed at ≈ 0.97, so the InfoNCE loss plateaued around 3.25.
+
+So the result is best read as "this fusion design did not work", not as evidence that late fusion beats intermediate fusion. A fair test would score pairs with a cross-encoder head (for example image-text matching with mined negatives), trained the way it is evaluated.
 
 ---
 
@@ -70,6 +79,6 @@ Trained on a 20K subset for only 3 epochs with a single, small cross-attention l
 
 ## Conclusion & Next Steps
 
-Hard negatives were a clear, validated win. The fusion experiment, while underwhelming in absolute numbers, is scientifically useful: it demonstrates late fusion's practical advantage under this project's constraints.
+Hard-negative fine-tuning gave the best numbers, with the caveats above (extra epochs, training-set evaluation). The fusion experiment produced chance-level retrieval, for the design reasons listed in Q2. It is an honest negative result, but not a measurement of late vs intermediate fusion.
 
 In **Week 7**, the hard-negative model is analyzed further: error cases, temperature sensitivity, and a frozen-backbone comparison.

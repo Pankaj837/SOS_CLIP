@@ -2,7 +2,7 @@
 
 ## Overview
 
-Week 8 consolidated all four trained model variants : standard, hard negative, frozen backbone, and intermediate fusion, into one final, reproducible comparison and codebase.
+Week 8 consolidated all four trained model variants (standard, hard negative, frozen backbone, and intermediate fusion) into one final comparison and codebase that runs top to bottom.
 
 ---
 
@@ -10,11 +10,11 @@ Week 8 consolidated all four trained model variants : standard, hard negative, f
 
 ### Final Consolidated Run
 
-All four models trained and evaluated within a single, clean, top-to-bottom notebook: no duplicate cells, no dead code, correct warm-start dependencies between cells.
+All four models trained and evaluated within a single, clean, top-to-bottom notebook: no duplicate cells, no dead code, correct warm-start dependencies between cells. Total training time on the Kaggle GPU was about 3 hours: standard 5 × 17 min, hard negative 3 × 17 min, frozen 3 × 10 min, fusion 3 × 2 min.
 
 ### Final Codebase
 
-22 cells: imports → both model architectures → dataset → both loss functions → device setup → 4 training loops → 2 evaluation functions → loss curves (all 4 models) → t-SNE (all 4 models) → error analysis → temperature study → qualitative retriever → final summary → model save.
+22 code cells (plus a title/notes cell added later): imports → both model architectures → dataset → both loss functions → device setup → 4 training loops → 2 evaluation functions → loss curves (all 4 models) → t-SNE (all 4 models) → error analysis → temperature study → qualitative retriever → final summary → model save.
 
 ---
 
@@ -26,7 +26,7 @@ Ran the complete, corrected notebook end-to-end and produced one final results t
 
 ## Key Results
 
-**Final Recall@K comparison — all models:**
+**Final Recall@K comparison, all models** (first 1,000 training rows = 200 images × 5 captions; fusion: first 100 rows; see Known issues):
 
 | Model | I2T R@1 | I2T R@5 | I2T R@10 | T2I R@1 | T2I R@5 | T2I R@10 |
 |---|---|---|---|---|---|---|
@@ -35,7 +35,7 @@ Ran the complete, corrected notebook end-to-end and produced one final results t
 | Frozen Backbone | 0.074 | 0.291 | 0.433 | 0.067 | 0.277 | 0.411 |
 | Intermediate Fusion | 0.010 | 0.040 | 0.100 | 0.010 | 0.040 | 0.100 |
 
-**Best overall model: Hard Negative** : best across every metric, in both retrieval directions.
+**Best overall model: Hard Negative**, best across every metric in both retrieval directions under this evaluation. It also trained 3 epochs longer than the standard model.
 
 All numbers pulled directly from `Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 20.
 
@@ -44,10 +44,14 @@ All numbers pulled directly from `Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 20
 ## Reflection Questions
 
 **Q1: What does the full 4-way comparison establish, taken together?**
-A clear ranking of what matters most for this task at this scale: full backbone fine-tuning >> frozen backbone; late fusion >> undertrained intermediate fusion; and within late fusion, hard-negative refinement gives a further, substantial boost over standard training alone.
+Taking the known issues into account:
+- **Fine-tuned >> frozen backbone.** The gap is large enough to survive the caveats (training-set evaluation, different epochs and learning rates).
+- **Hard-negative > standard** on this metric, but it is confounded with 3 extra epochs and a lower learned temperature.
+- **Late vs intermediate fusion: not established.** The fusion variant was at chance because of design and training issues (Week 6, Q2), not necessarily because of the fusion strategy.
+- None of the numbers is a held-out, standard-protocol Flickr30k score.
 
 **Q2: If given more compute/time, what would be the highest-leverage next experiment?**
-Training the intermediate fusion model on the full dataset for the same epoch budget as the standard model, to determine whether its poor result in Week 6 was a genuine architectural limitation or simply an undertrained comparison.
+First, fix the evaluation: split Flickr30k by image (e.g. the standard Karpathy 29k/1k/1k split), retrain on the train split with the corrected temperature initialisation, and report Recall@K on 1,000 unique test images with all five captions counted as correct. Only then are the variants comparable with each other and with published numbers. After that, train the intermediate fusion model the way it is evaluated (a pairwise matching head), on the full data with the same epoch budget, to test whether its poor result was architectural or an artefact of the setup.
 
 ---
 
@@ -55,6 +59,17 @@ Training the intermediate fusion model on the full dataset for the same epoch bu
 
 ## Conclusion & Next Steps
 
-The project delivers a complete, verified CLIP-inspired pipeline: every architectural decision justified from Week 1's theory, every training choice validated with real Recall@K numbers, and every ablation (hard negatives, frozen backbone, fusion strategy) run and honestly reported, including the ones that didn't work as hoped.
+The project delivers a complete CLIP-inspired pipeline: every architectural decision justified from Week 1's theory, every component implemented from scratch, and every ablation (hard negatives, frozen backbone, fusion strategy) run and reported, including the ones that didn't work as hoped.
+
+## Known issues
+
+A later review found the following. The code fixes are in the notebook source, but the committed outputs (and every number above) are from the original run:
+- **No train/test split:** all Recall@K numbers are on training rows (not fixed: needs a re-run).
+- **Duplicated images in the evaluation rows:** the same-row-only metric caps R@1 at ≈ 0.2 (not fixed: needs a re-run with the standard protocol).
+- **Temperature initialised at τ ≈ 1.07** instead of 0.07 (fixed in source).
+- **Hard-negative loss reused the image-side negatives for the text→image term** (fixed in source, unit-tested).
+- **3-pair last batch per epoch** (fixed in source with `drop_last=True`). The "Final Loss" values in the summary cell (0.1599, 0.0374, 0.0147) are losses on that 3-pair batch, not meaningful training losses. Use the epoch averages instead: 2.1796 (standard), 0.8909 (hard negative), 2.0302 (frozen), 3.2533 (fusion).
+- **Qualitative retriever showed one image five times** (fixed in source).
+- **No seeds** (added in source).
 
 Project complete.

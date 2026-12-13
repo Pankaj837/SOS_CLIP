@@ -10,7 +10,7 @@ Week 4 turned four weeks of theory into working code: dataset loading, both enco
 
 ### Flickr30k Dataset
 
-31,783 images × 5 captions = 158,915 image-caption pairs, loaded via a pipe-separated CSV.
+31,783 images × 5 captions = 158,915 image-caption pairs, loaded via a pipe-separated CSV (Kaggle dataset `hsankesara/flickr-image-dataset`). The CSV is sorted by image, so consecutive rows are the five captions of the same image. That matters for evaluation (Week 5).
 
 ```python
 class Flickr30kDataset(Dataset):
@@ -41,8 +41,8 @@ Built `ImageEncoder`, `TextEncoder`, `CLIPModel`, and `infonce_loss`, then ran a
 | Batch shape | [64, 3, 224, 224] |
 | Image embeddings | [64, 256] |
 | Text embeddings | [64, 256] |
-| Temperature (init) | 0.0700 |
-| InfoNCE Loss (untrained) | 4.1578 |
+| Temperature parameter (init) | 0.0700 (stored as log τ, so τ = e^0.07 ≈ 1.07; see Week 2, Known issue) |
+| InfoNCE Loss (untrained) | 4.1591 (log 64 = 4.1589) |
 
 - All results printed directly from `Notebooks/SOS_midterm_weeks1-4.ipynb`, Cell 4 (dataset instantiation, total samples), Cell 6 (forward pass test, embedding shapes/temperature), and Cell 8 (loss sanity check).
 ---
@@ -52,8 +52,8 @@ Built `ImageEncoder`, `TextEncoder`, `CLIPModel`, and `infonce_loss`, then ran a
 **Q1: Why strip column names/whitespace in the dataset class?**
 The raw CSV has leading spaces in column names (` comment_number`, ` comment`) and in caption text, left unstripped, this silently breaks downstream lookups.
 
-**Q2: What does the 4.1578 loss value confirm?**
-That the loss implementation is correct, an untrained model with random embeddings should be maximally uncertain across 64 candidates, giving loss ≈ log(64).
+**Q2: What does the 4.1591 loss value confirm?**
+That the loss behaves as expected: an untrained model with random embeddings should be maximally uncertain across 64 candidates, giving loss ≈ log(64). At the effective τ ≈ 1.07 of the original run this is a weak check, so the loss functions are also unit-tested directly (`tests/test_losses.py`).
 
 ---
 
