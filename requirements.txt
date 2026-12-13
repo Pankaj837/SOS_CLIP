@@ -1,9 +1,11 @@
-torch
-torchvision
-transformers
-pandas
-numpy
-matplotlib
-scikit-learn
-tqdm
-jupyter
+# Runtime dependencies for the notebooks (Kaggle / Colab GPU images already ship all of these).
+torch>=2.0
+torchvision>=0.15       # ResNet18_Weights API
+transformers>=4.30      # DistilBERT
+pandas>=1.5
+numpy>=1.24
+pillow>=9.0
+matplotlib>=3.7
+scikit-learn>=1.2       # t-SNE
+tqdm>=4.65
+jupyter>=1.0
