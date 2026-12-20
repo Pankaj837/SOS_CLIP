@@ -47,7 +47,7 @@ Implemented InfoNCE from scratch and verified it against the theoretical random-
 
 | Check | Expected | Observed |
 |---|---|---|
-| Random-model loss (batch=64) | log(64) = 4.1589 | 4.1591 ✅ |
+| Random-model loss (batch=64) | log(64) = 4.1589 | 4.1591 |
 
 This is consistent with a correct loss implementation: an untrained model should be maximally uncertain across all 64 candidates. (Because of the temperature issue above, the check ran at τ ≈ 1.07, where any small set of similarities gives a loss close to log 64, so it is a weak check. The unit tests in `tests/test_losses.py` check the loss directly.) This verification is captured in `Notebooks/SOS_midterm_weeks1-4.ipynb`, Cell 6 (forward pass test) and Cell 8 (loss sanity check); cells are numbered from 0, counting code cells only. Conceptual foundation for the loss function implemented in Week 4 (`Notebooks/SOS_midterm_weeks1-4.ipynb`, Cell 7 `infonce_loss`) and extended in Week 6 (`Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 6 `hard_negative_infonce_loss`).
 
