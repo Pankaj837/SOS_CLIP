@@ -21,9 +21,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
-      - name: Install check dependencies (CPU-only torch for the loss tests)
+      - name: Install check dependencies (CPU-only torch for the unit tests)
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-dev.txt
 
       - name: Validate notebooks (nbformat schema)

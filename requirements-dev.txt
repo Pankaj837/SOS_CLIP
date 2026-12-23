@@ -1,5 +1,6 @@
-# Lightweight checks used by CI. The loss tests also need torch; CI installs the CPU wheel separately:
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Lightweight checks used by CI. The tests also need torch and torchvision; CI installs the CPU wheels:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 nbformat>=5.9
 ruff>=0.6
 pytest>=8.0
+transformers>=4.41

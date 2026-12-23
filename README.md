@@ -32,6 +32,32 @@ retrieval system with hard-negative mining, a fusion-strategy comparison and a b
 
 ## Results
 
+### On images the models never saw
+
+The original evaluation used training rows, so I repeated the experiment with the standard Karpathy split of Flickr30k:
+29,000 training images and 1,000 unseen test images, counting any of an image's five captions as correct. Recall@K in %,
+mean of three seeds:
+
+| Model | I2T R@1 | I2T R@5 | I2T R@10 | T2I R@1 | T2I R@5 | T2I R@10 | I2T R@1 on training images |
+|---|---|---|---|---|---|---|---|
+| Standard InfoNCE (5 epochs) <!-- standard --> | 34.9 | 63.5 | 74.8 | 28.1 | 57.7 | 69.3 | 89.2 |
+| + 3 epochs of hard-negative InfoNCE <!-- hard_negative --> | 39.0 | 66.7 | 77.0 | 30.4 | 59.9 | 70.7 | 94.0 |
+| + 3 epochs of standard InfoNCE (control) <!-- more_standard --> | 38.8 | 68.0 | 78.4 | 30.2 | 60.4 | 71.6 | 94.8 |
+| Frozen backbone (3 epochs) <!-- frozen --> | 16.8 | 41.4 | 55.9 | 12.9 | 35.2 | 47.9 | 21.4 |
+
+- **Hard negatives gave no measurable gain.** Three more epochs of the ordinary loss do at least as well as three epochs of
+  the hard-negative loss: level on R@1 (within 0.2 points) and 0.5 to 1.4 points ahead on R@5 and R@10. The advantage in
+  the original table below therefore most likely came from the extra training.
+- **Fine-tuning beats a frozen backbone clearly**, about 2× on R@1.
+- **The models overfit.** The last column scores 1,000 training images in the same way: the fine-tuned models reach
+  89–95% there against 35–39% on new images.
+
+Seeds differ by up to 1.7 points (standard deviation). The runs use the notebook's own model and loss code, with the
+fixes listed under [Known issues](#known-issues). The fusion model was not repeated. Script and per-seed results:
+[`heldout/`](heldout/).
+
+### Original run (training rows)
+
 Recall@K from the end-term notebook (`Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 20). The full analysis is in
 [`Week8/Week8.md`](Week8/Week8.md).
 
@@ -43,7 +69,7 @@ Recall@K from the end-term notebook (`Notebooks/SOS_endterm_weeks5-8.ipynb`, Cel
 | Intermediate (cross-attention) fusion (3 epochs, 20k subset)¹ | 0.010 | 0.040 | 0.100 | 0.010 | 0.040 | 0.100 |
 
 **How to read these numbers.** They come from the first 1,000 rows of the *training* data, i.e. 200 images × 5
-captions. There is no held-out split, and only the same-row caption counts as correct. This protocol caps R@1 at about
+captions. This run had no held-out split, and only the same-row caption counts as correct. This protocol caps R@1 at about
 0.2 and is not comparable with published Flickr30k results (see [Known issues](#known-issues)). Within this protocol, the
 hard-negative model scores best on every metric (it also trained 3 epochs longer), and fine-tuning beats a frozen
 backbone by a wide margin. ¹The fusion model was scored on the first 100 rows, where these values are chance level.
@@ -57,7 +83,9 @@ SOS_CLIP
 ├── Notebooks/
 │   ├── SOS_midterm_weeks1-4.ipynb       dataset, encoders, CLIPModel, InfoNCE (+ a first training run)
 │   └── SOS_endterm_weeks5-8.ipynb       training of all 4 variants, evaluation, ablations, analysis
+├── heldout/                             re-run on unseen test images: script and results per seed
 ├── tests/test_losses.py                 unit tests for the two loss functions (read from the notebooks)
+├── tests/test_heldout.py                Recall@K checks; the README table must match the saved results
 ├── requirements.txt                     notebook dependencies
 ├── requirements-dev.txt                 CI / test dependencies
 ├── pyproject.toml                       ruff and pytest configuration
@@ -116,22 +144,31 @@ pip install -r requirements.txt
 jupyter notebook Notebooks/SOS_endterm_weeks5-8.ipynb
 ```
 
-**Reproducibility.** The committed outputs are from the original Kaggle runs and were not re-executed. The bug fixes
-listed below, and seeds, were added to the notebook source afterwards, so a re-run will give different (expected:
-better-founded) numbers.
+**Held-out evaluation.** Download `flickr30k-images.zip` and `flickr_annotations_30k.csv` from
+[`nlphuji/flickr30k`](https://huggingface.co/datasets/nlphuji/flickr30k) into a folder, then:
+
+```bash
+python heldout/rerun_heldout.py prepare --data DIR
+python heldout/rerun_heldout.py train --data DIR --seed 0      # about 2.7 hours on a laptop RTX 3050 (6 GB)
+```
+
+**Reproducibility.** The notebooks' committed outputs are from the original Kaggle runs and were not re-executed. The
+bug fixes listed below, and seeds, were added to the notebook source afterwards, so running a notebook again gives
+different numbers. The held-out results come from the fixed code.
 
 ### Checks (CI)
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU wheel is enough for the tests
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # CPU wheel is enough for the tests
 pip install -r requirements-dev.txt
 ruff check .     # lints the notebooks and tests (config in pyproject.toml)
-pytest           # loss-function unit tests, CPU only, no dataset needed
+pytest           # loss and Recall@K tests, CPU only, no dataset needed
 ```
 
 The tests load `infonce_loss` and `hard_negative_infonce_loss` straight from both notebooks. They check log N at
 uniform similarity, symmetry between the modalities, equivalence of the two losses when all negatives are kept, and
-exact hardest-k selection against a hand-written reference. CI also validates both notebooks against the nbformat
+exact hardest-k selection against a hand-written reference. They also check Recall@K against a hand count, and that
+the held-out table above matches the saved results. CI also validates both notebooks against the nbformat
 schema.
 
 ## Known issues
@@ -140,14 +177,14 @@ These were found in a later review and are documented in detail in the week writ
 
 | Issue | Effect on reported results | Status |
 |---|---|---|
-| No train/test split: Recall@K, t-SNE, error analysis and the retriever use rows the models were trained on | Numbers measure fit to training pairs, not generalisation | Needs a GPU re-run with an image-level split (e.g. Karpathy 29k/1k/1k) |
-| Evaluation rows are 200 images × 5 captions, and only the same-row caption counts | R@1 capped at ≈ 0.2; all five printed "failure cases" are actually other captions of the same image | Needs a re-run with the standard protocol (unique images, any of 5 captions correct) |
+| No train/test split: Recall@K, t-SNE, error analysis and the retriever use rows the models were trained on | Numbers measure fit to training pairs, not generalisation | Recall@K re-measured on the Karpathy split (see [Results](#results)); t-SNE, error analysis and retriever figures are still from training rows |
+| Evaluation rows are 200 images × 5 captions, and only the same-row caption counts | R@1 capped at ≈ 0.2; all five printed "failure cases" are actually other captions of the same image | Re-measured with the standard protocol (unique images, any of 5 captions correct) |
 | Temperature parameter is a log-τ but was initialised to 0.07, i.e. τ ≈ 1.07 | Slower training; learned τ only reached 0.36 (standard), 0.26 (hard negative), 0.97 (fusion) | Fixed in source |
 | Hard-negative loss reused the image-side hardest negatives for the text→image term | Text→image direction did not mine its own hard negatives | Fixed in source, unit-tested |
 | Last batch of each epoch had 3 pairs (158,915 = 2,483 × 64 + 3) | Downward spikes in the loss curves; "Final Loss" in the summary is a 3-pair number | Fixed in source (`drop_last=True`) |
 | Fusion model trained on own-caption pairs but evaluated on all pairs | Chance-level retrieval; does not measure late vs intermediate fusion | Documented (Week 6) |
 | Retriever index contained each image 5 times | Each "top 5" figure shows one image five times | Fixed in source |
-| Hard-negative model trained 3 epochs longer than the standard model; no seeds | Part of its gain may be extra training | Documented; seeds added |
+| Hard-negative model trained 3 epochs longer than the standard model; no seeds | Part of its gain may be extra training | Tested with an equal-epochs control and three seeds: no gain left on unseen images |
 
 ## Status
 
