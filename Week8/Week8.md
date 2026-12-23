@@ -48,9 +48,10 @@ The same recipe on the Karpathy split: 29,000 training images, 1,000 unseen test
 | Standard InfoNCE (5 epochs) <!-- standard --> | 34.9 | 63.5 | 74.8 | 28.1 | 57.7 | 69.3 | 89.2 |
 | + 3 epochs of hard-negative InfoNCE <!-- hard_negative --> | 39.0 | 66.7 | 77.0 | 30.4 | 59.9 | 70.7 | 94.0 |
 | + 3 epochs of standard InfoNCE (control) <!-- more_standard --> | 38.8 | 68.0 | 78.4 | 30.2 | 60.4 | 71.6 | 94.8 |
+| **Standard InfoNCE, improved recipe (8 epochs)** <!-- improved --> | **46.2** | **75.1** | **83.5** | **35.4** | **66.1** | **76.7** | 88.1 |
 | Frozen backbone (3 epochs) <!-- frozen --> | 16.8 | 41.4 | 55.9 | 12.9 | 35.2 | 47.9 | 21.4 |
 
-With the same number of epochs, ordinary InfoNCE does at least as well as hard-negative InfoNCE: level on R@1 and slightly ahead on R@5 and R@10. Fine-tuning clearly beats the frozen backbone. The gap between training and test images shows strong overfitting. The fusion model was not repeated. Details: [`heldout/`](../heldout/).
+With the same number of epochs, ordinary InfoNCE does at least as well as hard-negative InfoNCE: level on R@1 and slightly ahead on R@5 and R@10. Fine-tuning clearly beats the frozen backbone. An improved recipe (crops and flips, batches of 128, weight decay, separate learning rates, warm-up and cosine decay) with the same model, loss and number of epochs gains 5 to 7 points on every measure. The gap between training and test images shows strong overfitting, which the improved recipe narrows but does not remove. The fusion model was not repeated. Details: [`heldout/`](../heldout/).
 
 ---
 

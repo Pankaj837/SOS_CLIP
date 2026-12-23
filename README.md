@@ -43,17 +43,22 @@ mean of three seeds:
 | Standard InfoNCE (5 epochs) <!-- standard --> | 34.9 | 63.5 | 74.8 | 28.1 | 57.7 | 69.3 | 89.2 |
 | + 3 epochs of hard-negative InfoNCE <!-- hard_negative --> | 39.0 | 66.7 | 77.0 | 30.4 | 59.9 | 70.7 | 94.0 |
 | + 3 epochs of standard InfoNCE (control) <!-- more_standard --> | 38.8 | 68.0 | 78.4 | 30.2 | 60.4 | 71.6 | 94.8 |
+| **Standard InfoNCE, improved recipe (8 epochs)** <!-- improved --> | **46.2** | **75.1** | **83.5** | **35.4** | **66.1** | **76.7** | 88.1 |
 | Frozen backbone (3 epochs) <!-- frozen --> | 16.8 | 41.4 | 55.9 | 12.9 | 35.2 | 47.9 | 21.4 |
 
+- **A better training recipe helps most.** With the same model, loss and total of 8 epochs as the control, it gains 5 to 7
+  points on every measure. It adds random crops and flips, batches of 128, weight decay, lower learning rates for the
+  backbones than for the projection heads, and warm-up with cosine decay, and keeps the best epoch on the validation
+  images. The changes were made together, so the runs do not show how much each one contributes.
 - **Hard negatives gave no measurable gain.** Three more epochs of the ordinary loss do at least as well as three epochs of
   the hard-negative loss: level on R@1 (within 0.2 points) and 0.5 to 1.4 points ahead on R@5 and R@10. The advantage in
   the original table below therefore most likely came from the extra training.
 - **Fine-tuning beats a frozen backbone clearly**, about 2× on R@1.
-- **The models overfit.** The last column scores 1,000 training images in the same way: the fine-tuned models reach
-  89–95% there against 35–39% on new images.
+- **The models overfit.** The last column scores 1,000 training images in the same way: the notebook's recipe reaches
+  89–95% there against 35–39% on new images. The improved recipe narrows the gap but does not close it: 88% against 46%.
 
 Seeds differ by up to 1.7 points (standard deviation). The runs use the notebook's own model and loss code, with the
-fixes listed under [Known issues](#known-issues). The fusion model was not repeated. Script and per-seed results:
+fixes listed under [Known issues](#known-issues); the improved recipe changes only the training. The fusion model was not repeated. Scripts and per-seed results:
 [`heldout/`](heldout/).
 
 ### Original run (training rows)
@@ -83,7 +88,7 @@ SOS_CLIP
 ├── Notebooks/
 │   ├── SOS_midterm_weeks1-4.ipynb       dataset, encoders, CLIPModel, InfoNCE (+ a first training run)
 │   └── SOS_endterm_weeks5-8.ipynb       training of all 4 variants, evaluation, ablations, analysis
-├── heldout/                             re-run on unseen test images: script and results per seed
+├── heldout/                             runs scored on unseen test images: scripts, results per seed
 ├── tests/test_losses.py                 unit tests for the two loss functions (read from the notebooks)
 ├── tests/test_heldout.py                Recall@K checks; the README table must match the saved results
 ├── requirements.txt                     notebook dependencies
@@ -150,6 +155,7 @@ jupyter notebook Notebooks/SOS_endterm_weeks5-8.ipynb
 ```bash
 python heldout/rerun_heldout.py prepare --data DIR
 python heldout/rerun_heldout.py train --data DIR --seed 0      # about 2.7 hours on a laptop RTX 3050 (6 GB)
+python heldout/train_improved.py --data DIR --seed 0           # improved recipe, about 1.1 hours
 ```
 
 **Reproducibility.** The notebooks' committed outputs are from the original Kaggle runs and were not re-executed. The

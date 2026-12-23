@@ -9,6 +9,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = sorted((ROOT / "heldout").glob("results_seed*.json"))
+IMPROVED = sorted((ROOT / "heldout").glob("improved_seed*.json"))
 METRICS = ("i2t_r1", "i2t_r5", "i2t_r10", "t2i_r1", "t2i_r5", "t2i_r10")
 
 
@@ -43,11 +44,15 @@ def test_perfect_and_worst_similarity(recall):
     assert set(recall(-match, owner).values()) == {0.0}
 
 
-def test_the_readme_table_is_the_mean_of_the_saved_runs():
-    assert len(RESULTS) >= 1
+@pytest.mark.parametrize("page", ["README.md", "Week8/Week8.md"])
+def test_the_tables_are_the_mean_of_the_saved_runs(page):
+    assert len(RESULTS) == len(IMPROVED) == 3
     runs = [json.loads(p.read_text()) for p in RESULTS]
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for variant in ("standard", "hard_negative", "more_standard", "frozen"):
-        cells = [f"{100 * statistics.mean(r[variant]['test'][m] for r in runs):.1f}" for m in METRICS]
-        row = next(line for line in readme.splitlines() if f"<!-- {variant} -->" in line)
-        assert [c.strip(" *") for c in row.split("|")[2:8]] == cells
+    variants = {v: [r[v] for r in runs] for v in ("standard", "hard_negative", "more_standard", "frozen")}
+    variants["improved"] = [json.loads(p.read_text()) for p in IMPROVED]
+    text = (ROOT / page).read_text(encoding="utf-8")
+    for variant, results in variants.items():
+        cells = [f"{100 * statistics.mean(r['test'][m] for r in results):.1f}" for m in METRICS]
+        cells.append(f"{100 * statistics.mean(r['train_images']['i2t_r1'] for r in results):.1f}")
+        row = next(line for line in text.splitlines() if f"<!-- {variant} -->" in line)
+        assert [c.strip(" *") for c in row.split("|")[2:9]] == cells
