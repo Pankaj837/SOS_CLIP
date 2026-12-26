@@ -20,7 +20,7 @@ def hard_negative_infonce_loss(image_embeddings, text_embeddings, temperature, t
     _, hard_neg_idx = sim_negatives.topk(k, dim=1)
 ```
 
-Warm-started from `clip_epoch_5.pt`, the fully trained standard model, so it starts from an already good baseline. Note that this also gives the hard-negative model **3 extra epochs** (8 in total against 5). The standard model's loss was still falling by ≈ 0.23 per epoch, so part of the improvement may come from the extra training alone. Continuing standard training for 3 more epochs would be the matching control (not run).
+Warm-started from `clip_epoch_5.pt`, the fully trained standard model, so it starts from an already good baseline. Note that this also gives the hard-negative model **3 extra epochs** (8 in total against 5). The standard model's loss was still falling by ≈ 0.23 per epoch, so part of the improvement may come from the extra training alone. Continuing standard training for 3 more epochs is the matching control; it was run later on unseen images over three seeds, and plain InfoNCE did at least as well (see the README and Week 8).
 
 Hard-negative losses are not on the same scale as standard InfoNCE losses: with 10 negatives instead of 63, chance level is log 11 ≈ 2.40 rather than log 64 ≈ 4.16.
 
@@ -62,7 +62,7 @@ All numbers pulled directly from `Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 9 
 
 ## Reflection Questions
 
-**Q1: Why did hard negatives improve every metric?**
+**Q1: Why did hard negatives improve every metric?** (Here, against the shorter-trained standard model; the later equal-epochs control removed the gain.)
 Forcing the model to distinguish the *most confusing* negatives, rather than easy random ones, gives a much stronger gradient signal once the model has already learned coarse discrimination. Two caveats apply: the hard-negative model also trained 3 epochs longer, and it reached a lower temperature (τ ≈ 0.26 against 0.36), so the gain cannot be attributed to hard-negative mining alone.
 
 **Q2: Why did intermediate fusion perform at random chance?**
