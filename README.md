@@ -129,8 +129,8 @@ text→image retriever.
 ## Run it
 
 **Data.** Flickr30k from the Kaggle dataset
-[`hsankesara/flickr-image-dataset`](https://www.kaggle.com/datasets/hsankesara/flickr-image-dataset) (
-`results.csv` with pipe-separated `image_name | comment_number | comment`, plus the image folder). The notebooks read it
+[`hsankesara/flickr-image-dataset`](https://www.kaggle.com/datasets/hsankesara/flickr-image-dataset)
+(`results.csv` with pipe-separated `image_name | comment_number | comment`, plus the image folder). The notebooks read it
 from `/kaggle/input/datasets/hsankesara/flickr-image-dataset/flickr30k_images/`. Elsewhere, download it (for example
 with `kaggle datasets download hsankesara/flickr-image-dataset`) and edit `csv_path` / `images_path` in the dataset
 cell.
