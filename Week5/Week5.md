@@ -76,7 +76,7 @@ Enables warm-starting later experiments (hard negative fine-tuning in Week 6) fr
 - The last training batch of every epoch had only 3 pairs (158,915 = 2,483 × 64 + 3). Those are the downward spikes in the loss curves.
 - No seeds were set.
 
-The notebook source now fixes the temperature initialisation, drops the partial batch and sets seeds. A proper evaluation still needs a GPU re-run: split by image (for example the standard 29k/1k/1k Karpathy split), train on the train split only, and evaluate on 1,000 unique test images with all five captions counted as correct.
+The notebook source now fixes the temperature initialisation, drops the partial batch and sets seeds. A proper evaluation, on images the model never saw, was run later on the Karpathy split; see the README and Week 8.
 
 ## Conclusion & Next Steps
 
