@@ -51,7 +51,7 @@ mean of three seeds:
   backbones than for the projection heads, and warm-up with cosine decay, and keeps the best epoch on the validation
   images. The changes were made together, so the runs do not show how much each one contributes.
 - **Hard negatives gave no measurable gain.** Three more epochs of the ordinary loss do at least as well as three epochs of
-  the hard-negative loss: level on R@1 (within 0.2 points) and 0.5 to 1.4 points ahead on R@5 and R@10. The advantage in
+  the hard-negative loss: level on R@1 (within 0.3 points) and 0.5 to 1.4 points ahead on R@5 and R@10. The advantage in
   the original table below therefore most likely came from the extra training.
 - **Fine-tuning beats a frozen backbone clearly**, about 2× on R@1.
 - **The models overfit.** The last column scores 1,000 training images in the same way: the notebook's recipe reaches
@@ -129,8 +129,8 @@ text→image retriever.
 ## Run it
 
 **Data.** Flickr30k from the Kaggle dataset
-[`hsankesara/flickr-image-dataset`](https://www.kaggle.com/datasets/hsankesara/flickr-image-dataset) (
-`results.csv` with pipe-separated `image_name | comment_number | comment`, plus the image folder). The notebooks read it
+[`hsankesara/flickr-image-dataset`](https://www.kaggle.com/datasets/hsankesara/flickr-image-dataset)
+(`results.csv` with pipe-separated `image_name | comment_number | comment`, plus the image folder). The notebooks read it
 from `/kaggle/input/datasets/hsankesara/flickr-image-dataset/flickr30k_images/`. Elsewhere, download it (for example
 with `kaggle datasets download hsankesara/flickr-image-dataset`) and edit `csv_path` / `images_path` in the dataset
 cell.
