@@ -79,6 +79,6 @@ So the result is best read as "this fusion design did not work", not as evidence
 
 ## Conclusion & Next Steps
 
-Hard-negative fine-tuning gave the best numbers, with the caveats above (extra epochs, training-set evaluation). The fusion experiment produced chance-level retrieval, for the design reasons listed in Q2. It is an honest negative result, but not a measurement of late vs intermediate fusion.
+Hard-negative fine-tuning gave the best numbers, with the caveats above (extra epochs, training-set evaluation). The fusion experiment produced chance-level retrieval, for the design reasons listed in Q2. It is a negative result, but not a measurement of late vs intermediate fusion.
 
 In **Week 7**, the hard-negative model is analyzed further: error cases, temperature sensitivity, and a frozen-backbone comparison.
