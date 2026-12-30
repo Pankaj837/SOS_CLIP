@@ -111,13 +111,18 @@ class Data:
         queue = Queue(maxsize=8)
 
         def read():
-            for lo in range(0, len(order) - BATCH + 1, BATCH):  # drop_last, as in the notebook
-                chosen = [pairs[j] for j in order[lo:lo + BATCH]]
-                queue.put((self.pixels([i for i, _ in chosen]), [c for _, c in chosen]))
-            queue.put(None)
+            try:
+                for lo in range(0, len(order) - BATCH + 1, BATCH):  # drop_last, as in the notebook
+                    chosen = [pairs[j] for j in order[lo:lo + BATCH]]
+                    queue.put((self.pixels([i for i, _ in chosen]), [c for _, c in chosen]))
+                queue.put(None)
+            except Exception as error:  # hand it to the training loop, which would otherwise wait forever
+                queue.put(error)
 
         threading.Thread(target=read, daemon=True).start()
         while (item := queue.get()) is not None:
+            if isinstance(item, Exception):
+                raise item
             yield item
 
 

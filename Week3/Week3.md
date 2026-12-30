@@ -51,7 +51,7 @@ Conceptual week: architecture decisions validated in Week 4's implementation (`N
 A cross-encoder must be run fresh for every query-document pair, making large-scale retrieval too slow. A dual encoder lets you precompute all image embeddings once and only run the (cheap) text encoder per query.
 
 **Q2: Why L2-normalize before computing similarity?**
-So dot product equals cosine similarity, and all embeddings lie on a unit hypersphere, this is required for InfoNCE to behave correctly.
+So dot product equals cosine similarity, and all embeddings lie on a unit hypersphere. InfoNCE itself does not require this, but it keeps the logits bounded, so that the temperature controls their scale.
 
 ---
 

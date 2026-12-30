@@ -62,7 +62,7 @@ All numbers pulled directly from `Notebooks/SOS_endterm_weeks5-8.ipynb`, Cell 9 
 
 ## Reflection Questions
 
-**Q1: Why did hard negatives improve every metric?** (Here, against the shorter-trained standard model; the later equal-epochs control removed the gain.)
+**Q1: Why did hard negatives improve every metric?** (Here, against the shorter-trained standard model. The later equal-epochs control found no gain, but at a much lower temperature, τ ≈ 0.03, where the two losses are almost the same.)
 Forcing the model to distinguish the *most confusing* negatives, rather than easy random ones, gives a much stronger gradient signal once the model has already learned coarse discrimination. Two caveats apply: the hard-negative model also trained 3 epochs longer, and it reached a lower temperature (τ ≈ 0.26 against 0.36), so the gain cannot be attributed to hard-negative mining alone.
 
 **Q2: Why did intermediate fusion perform at random chance?**

@@ -59,7 +59,7 @@ This is consistent with a correct loss implementation: an untrained model should
 The raw learnable parameter can go negative during training; exponentiating guarantees the divisor is always positive.
 
 **Q2: Why is the loss symmetric (both `logits` and `logits.T`)?**
-Training in both directions (image→text and text→image) gives twice the gradient signal and ensures the embedding space works for both retrieval directions, not just one.
+Training in both directions (image→text and text→image) gives gradients from both directions (the two losses are averaged) and ensures the embedding space works for both retrieval directions, not just one.
 
 ---
 

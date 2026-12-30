@@ -51,8 +51,10 @@ mean of three seeds:
   backbones than for the projection heads, and warm-up with cosine decay, and keeps the best epoch on the validation
   images. The changes were made together, so the runs do not show how much each one contributes.
 - **Hard negatives gave no measurable gain.** Three more epochs of the ordinary loss do at least as well as three epochs of
-  the hard-negative loss: level on R@1 (within 0.3 points) and 0.5 to 1.4 points ahead on R@5 and R@10. The advantage in
-  the original table below therefore most likely came from the extra training.
+  the hard-negative loss: level on R@1 (within 0.3 points) and 0.5 to 1.4 points ahead on R@5 and R@10. One reason:
+  with the temperature fixed (τ ≈ 0.03) the ordinary loss already concentrates on the hardest negatives, so the two losses
+  are almost equal (both average 0.091 in the first extra epoch). The original run had τ ≈ 0.3, where they differ a lot,
+  so this does not settle why hard negatives scored higher there; the extra training is one possible cause.
 - **Fine-tuning beats a frozen backbone clearly**, about 2× on R@1.
 - **The models overfit.** The last column scores 1,000 training images in the same way: the notebook's recipe reaches
   89–95% there against 35–39% on new images. The improved recipe narrows the gap but does not close it: 88% against 46%.
@@ -190,7 +192,7 @@ These were found in a later review and are documented in detail in the week writ
 | Last batch of each epoch had 3 pairs (158,915 = 2,483 × 64 + 3) | Downward spikes in the loss curves; "Final Loss" in the summary is a 3-pair number | Fixed in source (`drop_last=True`) |
 | Fusion model trained on own-caption pairs but evaluated on all pairs | Chance-level retrieval; does not measure late vs intermediate fusion | Documented (Week 6) |
 | Retriever index contained each image 5 times | Each "top 5" figure shows one image five times | Fixed in source |
-| Hard-negative model trained 3 epochs longer than the standard model; no seeds | Part of its gain may be extra training | Tested with an equal-epochs control and three seeds: no gain left on unseen images |
+| Hard-negative model trained 3 epochs longer than the standard model; no seeds | Part of its gain may be extra training | Tested with an equal-epochs control and three seeds: no gain on unseen images at the corrected temperature. Not tested at the original run's higher temperature |
 
 ## Status
 
